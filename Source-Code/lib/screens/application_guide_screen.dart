@@ -70,13 +70,15 @@ class _ApplicationGuideScreenState extends State<ApplicationGuideScreen> {
             final isLastStep = _currentStep == 2;
             return Padding(
               padding: const EdgeInsets.only(top: AppSpacing.md),
-              child: Row(
+              child: Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   ElevatedButton(
                     onPressed: details.onStepContinue,
                     child: Text(isLastStep ? 'Proceed to Form' : 'Next Step'),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
                   TextButton(
                     onPressed: details.onStepCancel,
                     child: Text(_currentStep == 0 ? 'Close' : 'Back'),

@@ -44,27 +44,37 @@ class CommunityPostCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(post.authorName, style: textTheme.titleSmall),
+                        Text(
+                          post.authorName,
+                          style: textTheme.titleSmall,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         Text(
                           '${post.authorRole} • ${post.postedDate}',
                           style: textTheme.labelSmall,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.secondaryContainer,
-                      borderRadius: BorderRadius.circular(AppRadii.pill),
-                    ),
-                    child: Text(
-                      post.category,
-                      style: textTheme.labelSmall?.copyWith(
-                        color: AppColors.secondary,
+                  const SizedBox(width: AppSpacing.sm),
+                  Flexible(
+                    flex: 0,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.secondaryContainer,
+                        borderRadius: BorderRadius.circular(AppRadii.pill),
+                      ),
+                      child: Text(
+                        post.category,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.labelSmall?.copyWith(
+                          color: AppColors.secondary,
+                        ),
                       ),
                     ),
                   ),

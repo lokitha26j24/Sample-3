@@ -88,6 +88,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Expanded(
                                   child: Text(
@@ -95,6 +96,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                     style: textTheme.titleSmall,
                                   ),
                                 ),
+                                const SizedBox(width: AppSpacing.sm),
                                 Text(
                                   notification.timestamp,
                                   style: textTheme.labelSmall,

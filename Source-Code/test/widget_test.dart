@@ -252,7 +252,9 @@ void main() {
       expect(find.text('Service Categories'), findsOneWidget);
       expect(find.text('Available Services'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Logout'));
+      await tester.tap(find.byTooltip('More options'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Logout'));
       await tester.pumpAndSettle();
 
       expect(find.text('Digital Citizen Services'), findsOneWidget);
@@ -557,6 +559,30 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
 
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('HomeScreen and CommunityScreen fit compact Android viewport', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ServoraApp());
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Continue to Home'));
+    await tester.tap(find.text('Continue to Home'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byTooltip('More options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Community').last);
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
 

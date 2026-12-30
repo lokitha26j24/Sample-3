@@ -36,10 +36,31 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+  Future<void> _openProfile() async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const ProfileScreen()));
+    if (!mounted) return;
+    // Refresh WelcomeCard in case the user updated their display name.
+    setState(() {});
+  }
+
+  void _handleMenuAction(String value) {
+    switch (value) {
+      case 'community':
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const CommunityScreen()),
+        );
+      case 'history':
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => const ApplicationHistoryScreen(),
+          ),
+        );
+      case 'profile':
+        _openProfile();
+      case 'logout':
+        _logout(context);
+    }
   }
 
   @override
@@ -50,6 +71,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               width: 32,
@@ -65,7 +87,12 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(width: AppSpacing.sm + 2),
-            const Text(AppConstants.appName),
+            const Flexible(
+              child: Text(
+                AppConstants.appName,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
         ),
         actions: [
@@ -91,41 +118,45 @@ class _HomeScreenState extends State<HomeScreen> {
             },
             icon: const Icon(Icons.notifications_outlined),
           ),
-          IconButton(
-            tooltip: 'Community',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const CommunityScreen(),
+          PopupMenuButton<String>(
+            tooltip: 'More options',
+            icon: const Icon(Icons.more_vert_rounded),
+            onSelected: _handleMenuAction,
+            itemBuilder: (context) => const [
+              PopupMenuItem<String>(
+                value: 'community',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.forum_outlined),
+                  title: Text('Community'),
                 ),
-              );
-            },
-            icon: const Icon(Icons.forum_outlined),
-          ),
-          IconButton(
-            tooltip: 'History',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const ApplicationHistoryScreen(),
+              ),
+              PopupMenuItem<String>(
+                value: 'history',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.history_rounded),
+                  title: Text('History'),
                 ),
-              );
-            },
-            icon: const Icon(Icons.history_rounded),
-          ),
-          IconButton(
-            tooltip: 'Profile',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
-              );
-            },
-            icon: const Icon(Icons.person_outline_rounded),
-          ),
-          IconButton(
-            tooltip: 'Logout',
-            onPressed: () => _logout(context),
-            icon: const Icon(Icons.logout_rounded),
+              ),
+              PopupMenuItem<String>(
+                value: 'profile',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.person_outline_rounded),
+                  title: Text('Profile'),
+                ),
+              ),
+              PopupMenuDivider(),
+              PopupMenuItem<String>(
+                value: 'logout',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.logout_rounded),
+                  title: Text('Logout'),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -149,8 +180,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: _QuickActionTile(
                       icon: Icons.add_circle_outline,
                       label: 'Apply Service',
-                      onTap: () =>
-                          _showMessage(context, 'New application opened.'),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const ServiceSearchScreen(),
+                          ),
+                        );
+                      },
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -170,10 +206,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: _QuickActionTile(
-                      icon: Icons.support_agent_outlined,
-                      label: 'Help Desk',
-                      onTap: () =>
-                          _showMessage(context, 'Citizen help desk ready.'),
+                      icon: Icons.forum_outlined,
+                      label: 'Community',
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const CommunityScreen(),
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ],
