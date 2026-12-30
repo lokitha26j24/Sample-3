@@ -257,6 +257,9 @@ void main() {
       expect(find.text('Certificates'), findsOneWidget);
       expect(find.text('Welfare Schemes'), findsOneWidget);
       expect(find.text('Public Services'), findsOneWidget);
+      expect(find.text('Aadhaar Services'), findsOneWidget);
+      expect(find.text('PAN Card Services'), findsOneWidget);
+      expect(find.text('Voter ID Services'), findsOneWidget);
 
       await tester.ensureVisible(find.text('Birth Certificate'));
       await tester.tap(find.text('Birth Certificate'));

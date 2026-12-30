@@ -30,17 +30,28 @@ abstract final class ServiceRepository {
   static const List<GovService> services = [
     // Identity Services
     GovService(
-      id: 'national_id_update',
-      title: 'ID Card & Address Update',
-      department: 'Citizen Identity Desk',
+      id: 'aadhaar_services',
+      title: 'Aadhaar Services',
+      department: 'UIDAI Citizen Desk',
       categoryId: 'identity',
-      description: 'Update your residential address or personal details on official identity records.',
+      description:
+          'Update address, download e-Aadhaar, or check enrollment status.',
       processingTime: '3–5 business days',
-      icon: Icons.badge_outlined,
+      icon: Icons.fingerprint_outlined,
+    ),
+    GovService(
+      id: 'pan_services',
+      title: 'PAN Card Services',
+      department: 'Income Tax Department',
+      categoryId: 'identity',
+      description:
+          'Apply for a new PAN card, request corrections, or download e-PAN.',
+      processingTime: '5–7 business days',
+      icon: Icons.credit_card_outlined,
     ),
     GovService(
       id: 'voter_id',
-      title: 'Voter ID Registration',
+      title: 'Voter ID Services',
       department: 'Election Commission',
       categoryId: 'identity',
       description: 'Register as a new voter or request a correction on your electoral card.',
