@@ -11,7 +11,9 @@ import 'package:servora/screens/application_tracking_screen.dart';
 import 'package:servora/screens/community_screen.dart';
 import 'package:servora/screens/create_post_screen.dart';
 import 'package:servora/screens/login_screen.dart';
+import 'package:servora/screens/notifications_screen.dart';
 import 'package:servora/screens/profile_screen.dart';
+import 'package:servora/screens/service_search_screen.dart';
 import 'package:servora/widgets/application_form.dart';
 import 'package:servora/screens/register_screen.dart';
 import 'package:servora/services/application_service.dart';
@@ -498,6 +500,50 @@ void main() {
     expect(find.text('Digital Citizen Services'), findsOneWidget);
     expect(AuthService.instance.currentUser, isNull);
   });
+
+  testWidgets('NotificationsScreen displays and marks notifications as read', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: const NotificationsScreen(),
+      ),
+    );
+
+    expect(find.text('Notifications'), findsOneWidget);
+    expect(find.text('Welcome to Servora'), findsOneWidget);
+    expect(find.text('Mark all read'), findsOneWidget);
+
+    await tester.tap(find.text('Mark all read'));
+    await tester.pump();
+
+    expect(find.text('Mark all read'), findsNothing);
+  });
+
+  testWidgets(
+    'ServiceSearchScreen filters services and navigates to ServiceDetailScreen',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: const ServiceSearchScreen(),
+        ),
+      );
+
+      await tester.enterText(find.byType(TextField), 'PAN');
+      await tester.pump();
+
+      expect(find.text('PAN Card Services'), findsOneWidget);
+      expect(find.text('Birth Certificate'), findsNothing);
+
+      await tester.tap(find.text('PAN Card Services'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Eligibility'), findsOneWidget);
+      expect(find.widgetWithText(ElevatedButton, 'Apply Now'), findsOneWidget);
+    },
+  );
 
   testWidgets('Servora WelcomeScreen fits compact Android viewport', (
     WidgetTester tester,

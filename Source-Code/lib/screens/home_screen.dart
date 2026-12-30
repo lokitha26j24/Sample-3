@@ -11,8 +11,10 @@ import '../widgets/welcome_card.dart';
 import 'application_history_screen.dart';
 import 'application_tracking_screen.dart';
 import 'community_screen.dart';
+import 'notifications_screen.dart';
 import 'profile_screen.dart';
 import 'service_detail_screen.dart';
+import 'service_search_screen.dart';
 import 'welcome_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -67,6 +69,28 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Search',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const ServiceSearchScreen(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.search_rounded),
+          ),
+          IconButton(
+            tooltip: 'Notifications',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const NotificationsScreen(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.notifications_outlined),
+          ),
           IconButton(
             tooltip: 'Community',
             onPressed: () {
