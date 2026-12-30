@@ -1,22 +1,33 @@
-import 'package:dogparksnear/main.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:servora/app.dart';
 
 void main() {
-  testWidgets('DogParksNear shows splash then 5-tab navigation shell',
-      (WidgetTester tester) async {
-    await tester.pumpWidget(const DogParksNearApp());
+  testWidgets('Servora renders the Home Screen with setup overview', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const ServoraApp());
 
-    expect(find.text('DogParksNear'), findsOneWidget);
-    expect(find.text('Find happy green spaces for your pup'), findsOneWidget);
+    expect(find.text('Servora'), findsOneWidget);
+    expect(find.text('Welcome to Servora'), findsOneWidget);
+    expect(find.text('Android Ready'), findsOneWidget);
+    expect(find.text('Project Setup'), findsOneWidget);
+    expect(find.text('Organized Structure'), findsOneWidget);
+    expect(find.text('Android Configuration'), findsOneWidget);
+    expect(find.text('Home Screen Ready'), findsOneWidget);
+  });
 
-    await tester.pump(const Duration(seconds: 2));
+  testWidgets('Servora Home Screen fits compact Android viewport', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ServoraApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Green Valley Dog Park'), findsOneWidget);
-    expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Explore Map'), findsOneWidget);
-    expect(find.text('Favorites'), findsOneWidget);
-    expect(find.text('Reports'), findsOneWidget);
-    expect(find.text('Profile'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

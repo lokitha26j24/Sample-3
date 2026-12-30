@@ -1,4 +1,4 @@
-package com.dogparksnear.app
+package com.servora.app
 
 import io.flutter.embedding.android.FlutterActivity
 
