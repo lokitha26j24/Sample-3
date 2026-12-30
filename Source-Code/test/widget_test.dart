@@ -7,7 +7,7 @@ import 'package:servora/core/theme/app_theme.dart';
 
 void main() {
   testWidgets(
-    'SplashScreen shows logo, app name, tagline, then navigates to WelcomeScreen and HomeScreen',
+    'SplashScreen navigates to WelcomeScreen with branding, intro, Login, and Register buttons',
     (WidgetTester tester) async {
       await tester.pumpWidget(const ServoraApp());
 
@@ -18,20 +18,24 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
 
+      expect(find.text(AppConstants.appName), findsOneWidget);
+      expect(find.text('Digital Citizen Services'), findsOneWidget);
       expect(find.text(AppConstants.welcomeTitle), findsOneWidget);
-      expect(find.text('Get Started'), findsOneWidget);
+      expect(find.text('Explore Services'), findsOneWidget);
+      expect(find.text('Track Requests'), findsOneWidget);
+      expect(find.text('Trusted Experience'), findsOneWidget);
+      expect(find.widgetWithText(ElevatedButton, 'Login'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Register'), findsOneWidget);
 
-      await tester.tap(find.text('Get Started'));
+      await tester.ensureVisible(find.text('Continue to Home'));
+      await tester.tap(find.text('Continue to Home'));
       await tester.pumpAndSettle();
 
       expect(find.text('Project Setup'), findsOneWidget);
-      expect(find.text('Organized Structure'), findsOneWidget);
-      expect(find.text('Android Configuration'), findsOneWidget);
-      expect(find.text('Home Screen Ready'), findsOneWidget);
     },
   );
 
-  testWidgets('Servora screens fit compact Android viewport', (
+  testWidgets('Servora WelcomeScreen fits compact Android viewport', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(360, 640);
