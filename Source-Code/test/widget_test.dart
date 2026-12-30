@@ -7,11 +7,15 @@ import 'package:servora/core/theme/app_theme.dart';
 import 'package:servora/screens/login_screen.dart';
 import 'package:servora/screens/register_screen.dart';
 import 'package:servora/services/auth_service.dart';
+import 'package:servora/storage/session_storage.dart';
 import 'package:servora/storage/user_storage.dart';
 
 void main() {
   setUp(() async {
-    AuthService.instance = AuthService(storage: InMemoryUserStorage());
+    AuthService.instance = AuthService(
+      storage: InMemoryUserStorage(),
+      sessionStorage: InMemorySessionStorage(),
+    );
   });
   testWidgets(
     'SplashScreen navigates to WelcomeScreen with branding, intro, Login, and Register buttons',
@@ -131,7 +135,7 @@ void main() {
         password: 'SecurePass123',
         confirmPassword: 'SecurePass123',
       );
-      AuthService.instance.logout();
+      await AuthService.instance.logout();
 
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Username'),
@@ -201,6 +205,32 @@ void main() {
 
       expect(find.byTooltip('Hide password'), findsOneWidget);
       expect(find.byTooltip('Hide confirm password'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'SplashScreen restores active session to HomeScreen and logout returns to WelcomeScreen',
+    (WidgetTester tester) async {
+      await AuthService.instance.register(
+        name: 'Asha Rao',
+        username: 'asha_rao',
+        email: 'asha@example.com',
+        phone: '+1 555 010 1234',
+        password: 'SecurePass123',
+        confirmPassword: 'SecurePass123',
+      );
+
+      await tester.pumpWidget(const ServoraApp());
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Project Setup'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Logout'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Digital Citizen Services'), findsOneWidget);
+      expect(AuthService.instance.currentUser, isNull);
     },
   );
 

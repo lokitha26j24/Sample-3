@@ -1,5 +1,10 @@
+import 'dart:math';
+
+import 'package:crypto/crypto.dart';
+
 import '../models/user_account.dart';
 import '../storage/password_hasher.dart';
+import '../storage/session_storage.dart';
 import '../storage/user_storage.dart';
 
 class AuthResult {
@@ -18,16 +23,20 @@ class AuthResult {
   final UserAccount? user;
 }
 
-/// Handles citizen account validation, registration, login, and duplicate
-/// account prevention backed by persistent SQLite storage with hashed passwords.
+/// Handles citizen account validation, registration, login, duplicate account
+/// prevention, and secure persistent session lifecycle.
 class AuthService {
-  AuthService({UserStorage? storage})
-    : _storage = storage ?? SqliteUserStorage();
+  AuthService({UserStorage? storage, SessionStorage? sessionStorage})
+    : _storage = storage ?? SqliteUserStorage(),
+      _sessionStorage = sessionStorage ?? SqliteSessionStorage();
 
-  /// Shared application-wide instance backed by SQLite.
+  /// Shared application-wide instance backed by SQLite storage.
   static AuthService instance = AuthService();
 
+  static const Duration _sessionDuration = Duration(days: 7);
+
   final UserStorage _storage;
+  final SessionStorage _sessionStorage;
   UserAccount? _currentUser;
 
   UserAccount? get currentUser => _currentUser;
@@ -85,6 +94,24 @@ class AuthService {
 
   static String _normalizePhone(String value) {
     return value.replaceAll(RegExp(r'[^\d]'), '');
+  }
+
+  static String _generateSessionTokenHash() {
+    final random = Random.secure();
+    final bytes = List<int>.generate(32, (_) => random.nextInt(256));
+    return sha256.convert(bytes).toString();
+  }
+
+  Future<void> _persistSession(String normalizedUsername) async {
+    final now = DateTime.now();
+    await _sessionStorage.saveSession(
+      SessionRecord(
+        usernameNormalized: normalizedUsername,
+        tokenHash: _generateSessionTokenHash(),
+        createdAt: now.millisecondsSinceEpoch,
+        expiresAt: now.add(_sessionDuration).millisecondsSinceEpoch,
+      ),
+    );
   }
 
   Future<AuthResult> register({
@@ -145,6 +172,7 @@ class AuthService {
         passwordHash: passwordHash,
       ),
     );
+    await _persistSession(normalizedUsername);
     _currentUser = user;
 
     return AuthResult.ok(message: 'Account created successfully.', user: user);
@@ -171,16 +199,43 @@ class AuthService {
       return AuthResult.failure('Invalid username or password.');
     }
 
+    await _persistSession(normalizedUsername);
     _currentUser = stored.user;
     return AuthResult.ok(message: 'Signed in successfully.', user: stored.user);
   }
 
-  void logout() {
+  /// Restores an active, non-expired session if its user record still exists.
+  /// Clears invalid or expired sessions automatically.
+  Future<UserAccount?> restoreSession({DateTime? now}) async {
+    final session = await _sessionStorage.readSession();
+    if (session == null || session.isExpired(now: now)) {
+      await clearSession();
+      return null;
+    }
+
+    final stored = await _storage.findByUsername(session.usernameNormalized);
+    if (stored == null) {
+      await clearSession();
+      return null;
+    }
+
+    _currentUser = stored.user;
+    return stored.user;
+  }
+
+  /// Signs out the current user and clears persisted session data.
+  Future<void> logout() async {
+    await clearSession();
+  }
+
+  /// Clears in-memory and persisted session state without deleting users.
+  Future<void> clearSession() async {
     _currentUser = null;
+    await _sessionStorage.clearSession();
   }
 
   Future<void> reset() async {
+    await clearSession();
     await _storage.clear();
-    _currentUser = null;
   }
 }
