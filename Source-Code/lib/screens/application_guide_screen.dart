@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/constants/app_constants.dart';
 import '../core/theme/app_colors.dart';
 import '../models/gov_service.dart';
+import 'application_form_screen.dart';
 
 class ApplicationGuideScreen extends StatefulWidget {
   const ApplicationGuideScreen({super.key, required this.service});
@@ -37,16 +38,11 @@ class _ApplicationGuideScreenState extends State<ApplicationGuideScreen> {
       return;
     }
 
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            'Application guide completed for ${widget.service.title}.',
-          ),
-        ),
-      );
-    Navigator.of(context).pop();
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => ApplicationFormScreen(service: widget.service),
+      ),
+    );
   }
 
   void _onCancel() {
@@ -78,7 +74,7 @@ class _ApplicationGuideScreenState extends State<ApplicationGuideScreen> {
                 children: [
                   ElevatedButton(
                     onPressed: details.onStepContinue,
-                    child: Text(isLastStep ? 'Finish Guide' : 'Next Step'),
+                    child: Text(isLastStep ? 'Proceed to Form' : 'Next Step'),
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   TextButton(

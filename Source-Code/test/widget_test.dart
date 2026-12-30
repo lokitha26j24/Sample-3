@@ -4,6 +4,8 @@ import 'package:servora/app.dart';
 import 'package:servora/core/constants/app_constants.dart';
 import 'package:servora/core/theme/app_colors.dart';
 import 'package:servora/core/theme/app_theme.dart';
+import 'package:servora/repositories/service_repository.dart';
+import 'package:servora/screens/application_form_screen.dart';
 import 'package:servora/screens/login_screen.dart';
 import 'package:servora/screens/register_screen.dart';
 import 'package:servora/services/auth_service.dart';
@@ -282,6 +284,62 @@ void main() {
       expect(find.text('Application Steps'), findsOneWidget);
     },
   );
+
+  testWidgets('ApplicationFormScreen validates personal details and submits', (
+    WidgetTester tester,
+  ) async {
+    final service = ServiceRepository.services.first;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: ApplicationFormScreen(service: service),
+      ),
+    );
+
+    final submitButton = find.widgetWithText(
+      ElevatedButton,
+      'Submit Application',
+    );
+    await tester.ensureVisible(submitButton);
+    await tester.tap(submitButton);
+    await tester.pump();
+
+    expect(find.text('Please enter your full name.'), findsOneWidget);
+    expect(find.text('Please enter your date of birth.'), findsOneWidget);
+    expect(find.text('Please enter your email address.'), findsOneWidget);
+    expect(find.text('Please enter your phone number.'), findsOneWidget);
+    expect(find.text('Please enter your residential address.'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Full Name'),
+      'Asha Rao',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Date of Birth'),
+      '1995-08-15',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email Address'),
+      'asha@example.com',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Phone Number'),
+      '+91 98765 43210',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Residential Address'),
+      '12 MG Road, Bengaluru 560001',
+    );
+
+    await tester.ensureVisible(submitButton);
+    await tester.tap(submitButton);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Application submitted for ${service.title} by Asha Rao.'),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('Servora WelcomeScreen fits compact Android viewport', (
     WidgetTester tester,
