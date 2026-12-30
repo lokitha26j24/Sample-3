@@ -8,6 +8,7 @@ import 'package:servora/repositories/service_repository.dart';
 import 'package:servora/screens/application_form_screen.dart';
 import 'package:servora/screens/application_history_screen.dart';
 import 'package:servora/screens/application_tracking_screen.dart';
+import 'package:servora/screens/community_screen.dart';
 import 'package:servora/screens/login_screen.dart';
 import 'package:servora/widgets/application_form.dart';
 import 'package:servora/screens/register_screen.dart';
@@ -404,6 +405,37 @@ void main() {
       expect(find.text('Ref: ${saved.referenceNumber}'), findsOneWidget);
       expect(find.text('Submitted'), findsOneWidget);
       expect(find.textContaining('Date: '), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'CommunityScreen displays discussions, author details, and post cards',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(theme: AppTheme.lightTheme, home: const CommunityScreen()),
+      );
+
+      expect(find.text('Community'), findsOneWidget);
+      expect(
+        find.text('Tips for faster Aadhaar address update'),
+        findsOneWidget,
+      );
+      expect(find.text('Ananya Nair'), findsOneWidget);
+      expect(find.text('12 replies'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'CommunityScreen displays discussions, author details, and post cards',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(theme: AppTheme.lightTheme, home: const CommunityScreen()),
+      );
+
+      expect(find.text('Community'), findsOneWidget);
+      expect(find.text('Tips for faster Aadhaar address update'), findsOneWidget);
+      expect(find.text('Ananya Nair'), findsOneWidget);
+      expect(find.text('12 replies'), findsOneWidget);
     },
   );
 

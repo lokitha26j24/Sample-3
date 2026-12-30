@@ -10,6 +10,7 @@ import '../widgets/service_card.dart';
 import '../widgets/welcome_card.dart';
 import 'application_history_screen.dart';
 import 'application_tracking_screen.dart';
+import 'community_screen.dart';
 import 'service_detail_screen.dart';
 import 'welcome_screen.dart';
 
@@ -65,6 +66,17 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Community',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const CommunityScreen(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.forum_outlined),
+          ),
           IconButton(
             tooltip: 'History',
             onPressed: () {
