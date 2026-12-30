@@ -11,6 +11,7 @@ import '../widgets/welcome_card.dart';
 import 'application_history_screen.dart';
 import 'application_tracking_screen.dart';
 import 'community_screen.dart';
+import 'profile_screen.dart';
 import 'service_detail_screen.dart';
 import 'welcome_screen.dart';
 
@@ -87,6 +88,15 @@ class _HomeScreenState extends State<HomeScreen> {
               );
             },
             icon: const Icon(Icons.history_rounded),
+          ),
+          IconButton(
+            tooltip: 'Profile',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
+              );
+            },
+            icon: const Icon(Icons.person_outline_rounded),
           ),
           IconButton(
             tooltip: 'Logout',

@@ -260,4 +260,27 @@ void main() {
     expect(authService.currentUser, isNull);
     expect(await sessionStorage.readSession(), isNull);
   });
+
+  test('updates profile details and persists them in storage', () async {
+    await authService.register(
+      name: 'Asha Rao',
+      username: 'asha_rao',
+      email: 'asha@example.com',
+      phone: '+1 555 010 1234',
+      password: 'SecurePass123',
+      confirmPassword: 'SecurePass123',
+    );
+
+    final updated = await authService.updateProfile(
+      name: 'Asha K. Rao',
+      email: 'asha.new@example.com',
+      phone: '+1 555 010 9999',
+    );
+
+    expect(updated.success, isTrue);
+    expect(authService.currentUser?.name, 'Asha K. Rao');
+    final stored = await storage.findByUsername('asha_rao');
+    expect(stored?.user.email, 'asha.new@example.com');
+    expect(stored?.user.phone, '+1 555 010 9999');
+  });
 }

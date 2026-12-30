@@ -11,6 +11,7 @@ import 'package:servora/screens/application_tracking_screen.dart';
 import 'package:servora/screens/community_screen.dart';
 import 'package:servora/screens/create_post_screen.dart';
 import 'package:servora/screens/login_screen.dart';
+import 'package:servora/screens/profile_screen.dart';
 import 'package:servora/widgets/application_form.dart';
 import 'package:servora/screens/register_screen.dart';
 import 'package:servora/services/application_service.dart';
@@ -461,6 +462,41 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Post published to Community.'), findsOneWidget);
+  });
+
+  testWidgets('ProfileScreen edits and saves details and logs out', (
+    WidgetTester tester,
+  ) async {
+    await AuthService.instance.register(
+      name: 'Asha Rao',
+      username: 'asha_rao',
+      email: 'asha@example.com',
+      phone: '+91 98765 43210',
+      password: 'SecurePass123',
+      confirmPassword: 'SecurePass123',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(theme: AppTheme.lightTheme, home: const ProfileScreen()),
+    );
+
+    expect(find.text('@asha_rao'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Full Name'),
+      'Asha K. Rao',
+    );
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Save Changes'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Profile updated successfully.'), findsOneWidget);
+    expect(AuthService.instance.currentUser?.name, 'Asha K. Rao');
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Logout'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Digital Citizen Services'), findsOneWidget);
+    expect(AuthService.instance.currentUser, isNull);
   });
 
   testWidgets('Servora WelcomeScreen fits compact Android viewport', (

@@ -223,6 +223,56 @@ class AuthService {
     return stored.user;
   }
 
+  /// Updates editable profile fields for the currently signed-in user.
+  Future<AuthResult> updateProfile({
+    required String name,
+    required String email,
+    required String phone,
+  }) async {
+    final current = _currentUser;
+    if (current == null) {
+      return AuthResult.failure('No signed-in user found.');
+    }
+
+    final validationError =
+        validateName(name) ?? validateEmail(email) ?? validatePhone(phone);
+    if (validationError != null) {
+      return AuthResult.failure(validationError);
+    }
+
+    final cleanName = name.trim();
+    final cleanEmail = email.trim();
+    final cleanPhone = phone.trim();
+
+    final normalizedEmail = cleanEmail.toLowerCase();
+    final normalizedPhone = _normalizePhone(cleanPhone);
+
+    if (normalizedEmail != current.email.toLowerCase() &&
+        await _storage.existsByEmail(normalizedEmail)) {
+      return AuthResult.failure('An account with this email already exists.');
+    }
+    if (normalizedPhone != _normalizePhone(current.phone) &&
+        await _storage.existsByPhone(normalizedPhone)) {
+      return AuthResult.failure(
+        'An account with this phone number already exists.',
+      );
+    }
+
+    final updated = UserAccount(
+      name: cleanName,
+      username: current.username,
+      email: cleanEmail,
+      phone: cleanPhone,
+    );
+
+    await _storage.updateUser(updated, normalizedPhone);
+    _currentUser = updated;
+    return AuthResult.ok(
+      message: 'Profile updated successfully.',
+      user: updated,
+    );
+  }
+
   /// Signs out the current user and clears persisted session data.
   Future<void> logout() async {
     await clearSession();

@@ -17,6 +17,7 @@ class StoredUserRecord {
 
 abstract interface class UserStorage {
   Future<void> insertUser(StoredUserRecord record);
+  Future<void> updateUser(UserAccount user, String normalizedPhone);
   Future<StoredUserRecord?> findByUsername(String normalizedUsername);
   Future<bool> existsByUsername(String normalizedUsername);
   Future<bool> existsByEmail(String normalizedEmail);
@@ -78,6 +79,23 @@ class SqliteUserStorage implements UserStorage {
       'password_hash': record.passwordHash,
       'created_at': DateTime.now().millisecondsSinceEpoch,
     }, conflictAlgorithm: ConflictAlgorithm.abort);
+  }
+
+  @override
+  Future<void> updateUser(UserAccount user, String normalizedPhone) async {
+    final db = await _getDatabase();
+    await db.update(
+      _tableName,
+      {
+        'name': user.name,
+        'email': user.email,
+        'email_normalized': user.email.toLowerCase(),
+        'phone': user.phone,
+        'phone_normalized': normalizedPhone,
+      },
+      where: 'username_normalized = ?',
+      whereArgs: [user.username.toLowerCase()],
+    );
   }
 
   @override
@@ -169,6 +187,24 @@ class InMemoryUserStorage implements UserStorage {
     _byUsername[usernameKey] = record;
     _emails.add(emailKey);
     _phones.add(record.normalizedPhone);
+  }
+
+  @override
+  Future<void> updateUser(UserAccount user, String normalizedPhone) async {
+    final usernameKey = user.username.toLowerCase();
+    final existing = _byUsername[usernameKey];
+    if (existing == null) return;
+
+    _emails.remove(existing.user.email.toLowerCase());
+    _phones.remove(existing.normalizedPhone);
+
+    _byUsername[usernameKey] = StoredUserRecord(
+      user: user,
+      normalizedPhone: normalizedPhone,
+      passwordHash: existing.passwordHash,
+    );
+    _emails.add(user.email.toLowerCase());
+    _phones.add(normalizedPhone);
   }
 
   @override
