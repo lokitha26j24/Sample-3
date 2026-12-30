@@ -4,6 +4,7 @@ import 'package:servora/app.dart';
 import 'package:servora/core/constants/app_constants.dart';
 import 'package:servora/core/theme/app_colors.dart';
 import 'package:servora/core/theme/app_theme.dart';
+import 'package:servora/screens/register_screen.dart';
 
 void main() {
   testWidgets(
@@ -34,6 +35,69 @@ void main() {
       expect(find.text('Project Setup'), findsOneWidget);
     },
   );
+
+  testWidgets('RegisterScreen validates required and matching fields', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(theme: AppTheme.lightTheme, home: const RegisterScreen()),
+    );
+
+    final submitButton = find.widgetWithText(ElevatedButton, 'Create Account');
+    await tester.ensureVisible(submitButton);
+    await tester.tap(submitButton);
+    await tester.pump();
+
+    expect(find.text('Please enter your full name.'), findsOneWidget);
+    expect(find.text('Please enter a username.'), findsOneWidget);
+    expect(find.text('Please enter your email address.'), findsOneWidget);
+    expect(find.text('Please enter your phone number.'), findsOneWidget);
+    expect(find.text('Please enter a password.'), findsOneWidget);
+    expect(find.text('Please confirm your password.'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Full Name'),
+      'Asha Rao',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Username'),
+      'asha_rao',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email Address'),
+      'asha@example.com',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Phone Number'),
+      '+1 555 010 1234',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Password'),
+      'SecurePass123',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Confirm Password'),
+      'DifferentPass',
+    );
+
+    await tester.ensureVisible(submitButton);
+    await tester.tap(submitButton);
+    await tester.pump();
+    expect(find.text('Passwords do not match.'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Confirm Password'),
+      'SecurePass123',
+    );
+    await tester.ensureVisible(submitButton);
+    await tester.tap(submitButton);
+    await tester.pump();
+
+    expect(
+      find.text('Registration details validated successfully.'),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('Servora WelcomeScreen fits compact Android viewport', (
     WidgetTester tester,
