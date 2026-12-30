@@ -136,6 +136,61 @@ void main() {
     },
   );
 
+  testWidgets(
+    'Password visibility toggles work on Login and Register screens',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(theme: AppTheme.lightTheme, home: const LoginScreen()),
+      );
+
+      expect(find.byTooltip('Show password'), findsOneWidget);
+      await tester.tap(find.byTooltip('Show password'));
+      await tester.pump();
+      expect(find.byTooltip('Hide password'), findsOneWidget);
+
+      await tester.pumpWidget(
+        MaterialApp(theme: AppTheme.lightTheme, home: const RegisterScreen()),
+      );
+
+      expect(find.byTooltip('Show password'), findsOneWidget);
+      expect(find.byTooltip('Show confirm password'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Show password'));
+      await tester.tap(find.byTooltip('Show confirm password'));
+      await tester.pump();
+
+      expect(find.byTooltip('Hide password'), findsOneWidget);
+      expect(find.byTooltip('Hide confirm password'), findsOneWidget);
+    },
+  );
+
+  testWidgets('Password visibility toggles work on Login and Register screens', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(theme: AppTheme.lightTheme, home: const LoginScreen()),
+    );
+
+    expect(find.byTooltip('Show password'), findsOneWidget);
+    await tester.tap(find.byTooltip('Show password'));
+    await tester.pump();
+    expect(find.byTooltip('Hide password'), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(theme: AppTheme.lightTheme, home: const RegisterScreen()),
+    );
+
+    expect(find.byTooltip('Show password'), findsOneWidget);
+    expect(find.byTooltip('Show confirm password'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Show password'));
+    await tester.tap(find.byTooltip('Show confirm password'));
+    await tester.pump();
+
+    expect(find.byTooltip('Hide password'), findsOneWidget);
+    expect(find.byTooltip('Hide confirm password'), findsOneWidget);
+  });
+
   testWidgets('Servora WelcomeScreen fits compact Android viewport', (
     WidgetTester tester,
   ) async {

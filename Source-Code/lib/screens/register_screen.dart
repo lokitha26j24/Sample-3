@@ -182,6 +182,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     hintText: 'Minimum 8 characters',
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
+                      tooltip: _obscurePassword
+                          ? 'Show password'
+                          : 'Hide password',
                       onPressed: () {
                         setState(() => _obscurePassword = !_obscurePassword);
                       },
@@ -206,6 +209,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     hintText: 'Re-enter your password',
                     prefixIcon: const Icon(Icons.lock_reset_outlined),
                     suffixIcon: IconButton(
+                      tooltip: _obscureConfirmPassword
+                          ? 'Show confirm password'
+                          : 'Hide confirm password',
                       onPressed: () {
                         setState(
                           () => _obscureConfirmPassword =
