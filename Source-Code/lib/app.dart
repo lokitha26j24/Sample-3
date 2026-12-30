@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
-import 'screens/home_screen.dart';
+import 'screens/splash_screen.dart';
 
 class ServoraApp extends StatelessWidget {
   const ServoraApp({super.key});
@@ -13,7 +13,7 @@ class ServoraApp extends StatelessWidget {
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const HomeScreen(),
+      home: const SplashScreen(),
     );
   }
 }

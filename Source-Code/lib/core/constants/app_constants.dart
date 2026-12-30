@@ -1,6 +1,6 @@
 abstract final class AppConstants {
   static const String appName = 'Servora';
-  static const String appTagline = 'Your clean starting point for Android.';
+  static const String appTagline = 'Simplified Public Services';
   static const String welcomeTitle = 'Welcome to Servora';
   static const String welcomeSubtitle =
       'The project structure, theme, and Android setup are ready for your next feature.';
