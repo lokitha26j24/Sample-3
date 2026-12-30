@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
 import '../core/theme/app_colors.dart';
+import '../services/auth_service.dart';
 import 'home_screen.dart';
 import 'register_screen.dart';
 
@@ -26,20 +27,6 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  String? _validateUsername(String? value) {
-    final trimmed = value?.trim() ?? '';
-    if (trimmed.isEmpty) return 'Please enter your username.';
-    if (trimmed.length < 3) return 'Username must be at least 3 characters.';
-    return null;
-  }
-
-  String? _validatePassword(String? value) {
-    final text = value ?? '';
-    if (text.isEmpty) return 'Please enter your password.';
-    if (text.length < 8) return 'Password must be at least 8 characters.';
-    return null;
-  }
-
   void _onForgotPassword() {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -52,6 +39,18 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    final result = AuthService.instance.login(
+      username: _usernameController.text,
+      password: _passwordController.text,
+    );
+
+    if (!result.success) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(result.message)));
+      return;
+    }
 
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
@@ -97,7 +96,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     hintText: 'Enter your username',
                     prefixIcon: Icon(Icons.person_outline),
                   ),
-                  validator: _validateUsername,
+                  validator: AuthService.validateUsername,
                 ),
                 const SizedBox(height: AppSpacing.md),
 
@@ -124,7 +123,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-                  validator: _validatePassword,
+                  validator: AuthService.validatePassword,
                 ),
                 const SizedBox(height: AppSpacing.xs),
 

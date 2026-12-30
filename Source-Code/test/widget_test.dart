@@ -6,8 +6,12 @@ import 'package:servora/core/theme/app_colors.dart';
 import 'package:servora/core/theme/app_theme.dart';
 import 'package:servora/screens/login_screen.dart';
 import 'package:servora/screens/register_screen.dart';
+import 'package:servora/services/auth_service.dart';
 
 void main() {
+  setUp(() {
+    AuthService.instance.reset();
+  });
   testWidgets(
     'SplashScreen navigates to WelcomeScreen with branding, intro, Login, and Register buttons',
     (WidgetTester tester) async {
@@ -94,10 +98,7 @@ void main() {
     await tester.tap(submitButton);
     await tester.pump();
 
-    expect(
-      find.text('Registration details validated successfully.'),
-      findsOneWidget,
-    );
+    expect(find.text('Account created successfully.'), findsOneWidget);
   });
 
   testWidgets(
@@ -111,8 +112,8 @@ void main() {
       await tester.tap(loginButton);
       await tester.pump();
 
-      expect(find.text('Please enter your username.'), findsOneWidget);
-      expect(find.text('Please enter your password.'), findsOneWidget);
+      expect(find.text('Please enter a username.'), findsOneWidget);
+      expect(find.text('Please enter a password.'), findsOneWidget);
 
       await tester.tap(find.text('Forgot Password?'));
       await tester.pump();
@@ -120,6 +121,16 @@ void main() {
         find.text('Password recovery will be available soon.'),
         findsOneWidget,
       );
+
+      AuthService.instance.register(
+        name: 'Asha Rao',
+        username: 'asha_rao',
+        email: 'asha@example.com',
+        phone: '+1 555 010 1234',
+        password: 'SecurePass123',
+        confirmPassword: 'SecurePass123',
+      );
+      AuthService.instance.logout();
 
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Username'),
@@ -164,32 +175,33 @@ void main() {
     },
   );
 
-  testWidgets('Password visibility toggles work on Login and Register screens', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(theme: AppTheme.lightTheme, home: const LoginScreen()),
-    );
+  testWidgets(
+    'Password visibility toggles work on Login and Register screens',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(theme: AppTheme.lightTheme, home: const LoginScreen()),
+      );
 
-    expect(find.byTooltip('Show password'), findsOneWidget);
-    await tester.tap(find.byTooltip('Show password'));
-    await tester.pump();
-    expect(find.byTooltip('Hide password'), findsOneWidget);
+      expect(find.byTooltip('Show password'), findsOneWidget);
+      await tester.tap(find.byTooltip('Show password'));
+      await tester.pump();
+      expect(find.byTooltip('Hide password'), findsOneWidget);
 
-    await tester.pumpWidget(
-      MaterialApp(theme: AppTheme.lightTheme, home: const RegisterScreen()),
-    );
+      await tester.pumpWidget(
+        MaterialApp(theme: AppTheme.lightTheme, home: const RegisterScreen()),
+      );
 
-    expect(find.byTooltip('Show password'), findsOneWidget);
-    expect(find.byTooltip('Show confirm password'), findsOneWidget);
+      expect(find.byTooltip('Show password'), findsOneWidget);
+      expect(find.byTooltip('Show confirm password'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Show password'));
-    await tester.tap(find.byTooltip('Show confirm password'));
-    await tester.pump();
+      await tester.tap(find.byTooltip('Show password'));
+      await tester.tap(find.byTooltip('Show confirm password'));
+      await tester.pump();
 
-    expect(find.byTooltip('Hide password'), findsOneWidget);
-    expect(find.byTooltip('Hide confirm password'), findsOneWidget);
-  });
+      expect(find.byTooltip('Hide password'), findsOneWidget);
+      expect(find.byTooltip('Hide confirm password'), findsOneWidget);
+    },
+  );
 
   testWidgets('Servora WelcomeScreen fits compact Android viewport', (
     WidgetTester tester,

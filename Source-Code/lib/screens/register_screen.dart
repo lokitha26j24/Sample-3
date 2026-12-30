@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
 import '../core/theme/app_colors.dart';
+import '../services/auth_service.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -34,67 +35,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  String? _validateName(String? value) {
-    final trimmed = value?.trim() ?? '';
-    if (trimmed.isEmpty) return 'Please enter your full name.';
-    if (trimmed.length < 2) return 'Name must be at least 2 characters.';
-    return null;
-  }
-
-  String? _validateUsername(String? value) {
-    final trimmed = value?.trim() ?? '';
-    if (trimmed.isEmpty) return 'Please enter a username.';
-    if (trimmed.length < 3) return 'Username must be at least 3 characters.';
-    if (!RegExp(r'^[a-zA-Z0-9_]+$').hasMatch(trimmed)) {
-      return 'Use only letters, numbers, and underscores.';
-    }
-    return null;
-  }
-
-  String? _validateEmail(String? value) {
-    final trimmed = value?.trim() ?? '';
-    if (trimmed.isEmpty) return 'Please enter your email address.';
-    final emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-    if (!emailPattern.hasMatch(trimmed)) {
-      return 'Please enter a valid email address.';
-    }
-    return null;
-  }
-
-  String? _validatePhone(String? value) {
-    final trimmed = value?.trim() ?? '';
-    if (trimmed.isEmpty) return 'Please enter your phone number.';
-    final digitsOnly = trimmed.replaceAll(RegExp(r'[^\d]'), '');
-    if (digitsOnly.length < 10 || digitsOnly.length > 15) {
-      return 'Please enter a valid phone number (10–15 digits).';
-    }
-    return null;
-  }
-
-  String? _validatePassword(String? value) {
-    final text = value ?? '';
-    if (text.isEmpty) return 'Please enter a password.';
-    if (text.length < 8) return 'Password must be at least 8 characters.';
-    return null;
-  }
-
-  String? _validateConfirmPassword(String? value) {
-    final text = value ?? '';
-    if (text.isEmpty) return 'Please confirm your password.';
-    if (text != _passwordController.text) return 'Passwords do not match.';
-    return null;
-  }
-
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
+    final result = AuthService.instance.register(
+      name: _nameController.text,
+      username: _usernameController.text,
+      email: _emailController.text,
+      phone: _phoneController.text,
+      password: _passwordController.text,
+      confirmPassword: _confirmPasswordController.text,
+    );
+
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text('Registration details validated successfully.'),
-        ),
-      );
+      ..showSnackBar(SnackBar(content: Text(result.message)));
   }
 
   @override
@@ -131,7 +86,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     hintText: 'Enter your full name',
                     prefixIcon: Icon(Icons.person_outline),
                   ),
-                  validator: _validateName,
+                  validator: AuthService.validateName,
                 ),
                 const SizedBox(height: AppSpacing.md),
 
@@ -143,7 +98,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     hintText: 'Choose a username',
                     prefixIcon: Icon(Icons.alternate_email),
                   ),
-                  validator: _validateUsername,
+                  validator: AuthService.validateUsername,
                 ),
                 const SizedBox(height: AppSpacing.md),
 
@@ -156,7 +111,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     hintText: 'name@example.com',
                     prefixIcon: Icon(Icons.email_outlined),
                   ),
-                  validator: _validateEmail,
+                  validator: AuthService.validateEmail,
                 ),
                 const SizedBox(height: AppSpacing.md),
 
@@ -169,7 +124,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     hintText: '+1 555 010 1234',
                     prefixIcon: Icon(Icons.phone_outlined),
                   ),
-                  validator: _validatePhone,
+                  validator: AuthService.validatePhone,
                 ),
                 const SizedBox(height: AppSpacing.md),
 
@@ -195,7 +150,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                     ),
                   ),
-                  validator: _validatePassword,
+                  validator: AuthService.validatePassword,
                 ),
                 const SizedBox(height: AppSpacing.md),
 
@@ -225,7 +180,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                     ),
                   ),
-                  validator: _validateConfirmPassword,
+                  validator: (value) => AuthService.validateConfirmPassword(
+                    value,
+                    _passwordController.text,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
 
