@@ -265,7 +265,11 @@ void main() {
       await tester.tap(find.text('Birth Certificate'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Start Application'), findsOneWidget);
+      expect(find.text('Eligibility'), findsOneWidget);
+      expect(find.text('Required Documents'), findsOneWidget);
+      expect(find.text('Procedure'), findsOneWidget);
+      expect(find.text('Official Link'), findsOneWidget);
+      expect(find.widgetWithText(ElevatedButton, 'Apply Now'), findsOneWidget);
     },
   );
 

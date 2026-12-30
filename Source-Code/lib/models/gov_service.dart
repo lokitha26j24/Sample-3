@@ -21,6 +21,10 @@ class GovService {
     required this.description,
     required this.processingTime,
     required this.icon,
+    required this.eligibility,
+    required this.requiredDocuments,
+    required this.procedureSteps,
+    required this.officialUrl,
   });
 
   final String id;
@@ -30,4 +34,8 @@ class GovService {
   final String description;
   final String processingTime;
   final IconData icon;
+  final List<String> eligibility;
+  final List<String> requiredDocuments;
+  final List<String> procedureSteps;
+  final String officialUrl;
 }
