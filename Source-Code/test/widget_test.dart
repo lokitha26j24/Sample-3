@@ -270,6 +270,16 @@ void main() {
       expect(find.text('Procedure'), findsOneWidget);
       expect(find.text('Official Link'), findsOneWidget);
       expect(find.widgetWithText(ElevatedButton, 'Apply Now'), findsOneWidget);
+
+      await tester.ensureVisible(
+        find.widgetWithText(ElevatedButton, 'Apply Now'),
+      );
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Apply Now'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Check Eligibility'), findsOneWidget);
+      expect(find.text('Prepare Documents'), findsOneWidget);
+      expect(find.text('Application Steps'), findsOneWidget);
     },
   );
 

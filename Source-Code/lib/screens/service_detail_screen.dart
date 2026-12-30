@@ -5,6 +5,7 @@ import '../core/constants/app_constants.dart';
 import '../core/theme/app_colors.dart';
 import '../models/gov_service.dart';
 import '../widgets/app_section_header.dart';
+import 'application_guide_screen.dart';
 
 class ServiceDetailScreen extends StatelessWidget {
   const ServiceDetailScreen({super.key, required this.service});
@@ -12,13 +13,11 @@ class ServiceDetailScreen extends StatelessWidget {
   final GovService service;
 
   void _applyNow(BuildContext context) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('Application flow for ${service.title} started.'),
-        ),
-      );
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ApplicationGuideScreen(service: service),
+      ),
+    );
   }
 
   Future<void> _copyOfficialLink(BuildContext context) async {
