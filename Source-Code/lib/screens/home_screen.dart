@@ -18,12 +18,12 @@ class HomeScreen extends StatelessWidget {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color: AppColors.primaryContainer,
+                color: AppColors.surface.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(AppRadii.sm),
               ),
               child: const Icon(
-                Icons.layers_rounded,
-                color: AppColors.primary,
+                Icons.account_balance_outlined,
+                color: AppColors.surface,
                 size: 18,
               ),
             ),
