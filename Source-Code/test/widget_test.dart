@@ -42,7 +42,9 @@ void main() {
       await tester.tap(find.text('Continue to Home'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Project Setup'), findsOneWidget);
+      expect(find.text('Quick Actions'), findsOneWidget);
+      expect(find.text('Service Categories'), findsOneWidget);
+      expect(find.text('Available Services'), findsOneWidget);
     },
   );
 
@@ -148,7 +150,9 @@ void main() {
       await tester.tap(loginButton);
       await tester.pumpAndSettle();
 
-      expect(find.text('Project Setup'), findsOneWidget);
+      expect(find.text('Quick Actions'), findsOneWidget);
+      expect(find.text('Service Categories'), findsOneWidget);
+      expect(find.text('Available Services'), findsOneWidget);
     },
   );
 
@@ -224,7 +228,9 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
 
-      expect(find.text('Project Setup'), findsOneWidget);
+      expect(find.text('Quick Actions'), findsOneWidget);
+      expect(find.text('Service Categories'), findsOneWidget);
+      expect(find.text('Available Services'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Logout'));
       await tester.pumpAndSettle();

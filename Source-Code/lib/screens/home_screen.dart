@@ -2,13 +2,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
 import '../core/theme/app_colors.dart';
+import '../models/gov_service.dart';
+import '../repositories/service_repository.dart';
 import '../services/auth_service.dart';
 import '../widgets/app_section_header.dart';
+import '../widgets/service_card.dart';
 import '../widgets/welcome_card.dart';
 import 'welcome_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  String _selectedCategoryId = 'all';
 
   Future<void> _logout(BuildContext context) async {
     await AuthService.instance.logout();
@@ -19,8 +29,17 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  void _showMessage(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   Widget build(BuildContext context) {
+    final user = AuthService.instance.currentUser;
+    final services = ServiceRepository.byCategory(_selectedCategoryId);
+
     return Scaffold(
       appBar: AppBar(
         title: Row(
@@ -55,37 +74,94 @@ class HomeScreen extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: const [
-              WelcomeCard(),
-              SizedBox(height: AppSpacing.lg),
+            children: [
+              WelcomeCard(userName: user?.name),
+              const SizedBox(height: AppSpacing.lg),
+
+              const AppSectionHeader(
+                title: 'Quick Actions',
+                subtitle: 'Frequently used citizen tools.',
+              ),
+              const SizedBox(height: AppSpacing.sm + 4),
+              Row(
+                children: [
+                  Expanded(
+                    child: _QuickActionTile(
+                      icon: Icons.add_circle_outline,
+                      label: 'Apply Service',
+                      onTap: () =>
+                          _showMessage(context, 'New application opened.'),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: _QuickActionTile(
+                      icon: Icons.track_changes_outlined,
+                      label: 'Track Status',
+                      onTap: () =>
+                          _showMessage(context, 'Application tracking soon.'),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: _QuickActionTile(
+                      icon: Icons.support_agent_outlined,
+                      label: 'Help Desk',
+                      onTap: () =>
+                          _showMessage(context, 'Citizen help desk ready.'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+
+              const AppSectionHeader(
+                title: 'Service Categories',
+                subtitle: 'Browse public services by department.',
+              ),
+              const SizedBox(height: AppSpacing.sm + 4),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: ServiceRepository.categories.map((category) {
+                    final isSelected = category.id == _selectedCategoryId;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: AppSpacing.sm),
+                      child: ChoiceChip(
+                        avatar: Icon(
+                          category.icon,
+                          size: 16,
+                          color: isSelected
+                              ? AppColors.primary
+                              : AppColors.textSecondary,
+                        ),
+                        label: Text(category.label),
+                        selected: isSelected,
+                        onSelected: (_) {
+                          setState(() => _selectedCategoryId = category.id);
+                        },
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+
               AppSectionHeader(
-                title: 'Project Setup',
-                subtitle: 'Everything is organized and ready to build on.',
+                title: 'Available Services',
+                subtitle: '${services.length} public services available.',
               ),
-              SizedBox(height: AppSpacing.sm + 4),
-              _SetupTile(
-                icon: Icons.folder_copy_outlined,
-                iconColor: AppColors.primary,
-                iconBackground: AppColors.primaryContainer,
-                title: 'Organized Structure',
-                subtitle: 'Screens, models, services, providers, repositories, storage, and widgets.',
-              ),
-              SizedBox(height: AppSpacing.sm + 4),
-              _SetupTile(
-                icon: Icons.android_rounded,
-                iconColor: AppColors.secondary,
-                iconBackground: AppColors.secondaryContainer,
-                title: 'Android Configuration',
-                subtitle: 'Configured with package com.servora.app and Servora app label.',
-              ),
-              SizedBox(height: AppSpacing.sm + 4),
-              _SetupTile(
-                icon: Icons.home_outlined,
-                iconColor: AppColors.primary,
-                iconBackground: AppColors.primaryContainer,
-                title: 'Home Screen Ready',
-                subtitle: 'Clean baseline screen ready to expand with your next prompt.',
-              ),
+              const SizedBox(height: AppSpacing.sm + 4),
+              for (final GovService service in services) ...[
+                ServiceCard(
+                  service: service,
+                  onTap: () => _showMessage(
+                    context,
+                    '${service.title} details will open here.',
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm + 4),
+              ],
             ],
           ),
         ),
@@ -94,52 +170,45 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _SetupTile extends StatelessWidget {
-  const _SetupTile({
+class _QuickActionTile extends StatelessWidget {
+  const _QuickActionTile({
     required this.icon,
-    required this.iconColor,
-    required this.iconBackground,
-    required this.title,
-    required this.subtitle,
+    required this.label,
+    required this.onTap,
   });
 
   final IconData icon;
-  final Color iconColor;
-  final Color iconBackground;
-  final String title;
-  final String subtitle;
+  final String label;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: iconBackground,
-                borderRadius: BorderRadius.circular(AppRadii.sm),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.md,
+          ),
+          child: Column(
+            children: [
+              Icon(icon, color: AppColors.primary, size: 24),
+              const SizedBox(height: AppSpacing.xs + 2),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.labelSmall?.copyWith(
+                  color: AppColors.textPrimary,
+                ),
               ),
-              child: Icon(icon, color: iconColor, size: 22),
-            ),
-            const SizedBox(width: AppSpacing.sm + 4),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: textTheme.titleSmall),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(subtitle, style: textTheme.bodySmall),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

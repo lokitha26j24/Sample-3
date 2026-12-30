@@ -4,11 +4,16 @@ import '../core/constants/app_constants.dart';
 import '../core/theme/app_colors.dart';
 
 class WelcomeCard extends StatelessWidget {
-  const WelcomeCard({super.key});
+  const WelcomeCard({super.key, this.userName});
+
+  final String? userName;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final displayName = (userName?.trim().isNotEmpty ?? false)
+        ? userName!.trim()
+        : 'Citizen';
 
     return Container(
       width: double.infinity,
@@ -30,7 +35,7 @@ class WelcomeCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadii.pill),
             ),
             child: const Text(
-              'Android Ready',
+              'Digital Citizen Portal',
               style: TextStyle(
                 color: AppColors.surface,
                 fontSize: 12,
@@ -40,12 +45,12 @@ class WelcomeCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            AppConstants.welcomeTitle,
+            'Welcome back, $displayName',
             style: textTheme.headlineSmall?.copyWith(color: AppColors.surface),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs + 2),
           Text(
-            AppConstants.welcomeSubtitle,
+            'Access essential public services, submit requests, and track updates from one place.',
             style: textTheme.bodyMedium?.copyWith(
               color: AppColors.surface.withValues(alpha: 0.88),
             ),

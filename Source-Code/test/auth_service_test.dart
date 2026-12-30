@@ -204,41 +204,44 @@ void main() {
     expect(await sessionStorage.readSession(), isNull);
   });
 
-  test('restores active session and clears it on logout or expiration', () async {
-    await authService.register(
-      name: 'Asha Rao',
-      username: 'asha_rao',
-      email: 'asha@example.com',
-      phone: '+1 555 010 1234',
-      password: 'SecurePass123',
-      confirmPassword: 'SecurePass123',
-    );
+  test(
+    'restores active session and clears it on logout or expiration',
+    () async {
+      await authService.register(
+        name: 'Asha Rao',
+        username: 'asha_rao',
+        email: 'asha@example.com',
+        phone: '+1 555 010 1234',
+        password: 'SecurePass123',
+        confirmPassword: 'SecurePass123',
+      );
 
-    final restoredService = AuthService(
-      storage: storage,
-      sessionStorage: sessionStorage,
-    );
-    final restoredUser = await restoredService.restoreSession();
-    expect(restoredUser?.username, 'asha_rao');
-    expect(restoredService.currentUser?.email, 'asha@example.com');
+      final restoredService = AuthService(
+        storage: storage,
+        sessionStorage: sessionStorage,
+      );
+      final restoredUser = await restoredService.restoreSession();
+      expect(restoredUser?.username, 'asha_rao');
+      expect(restoredService.currentUser?.email, 'asha@example.com');
 
-    // Expired session should be cleared automatically.
-    final future = DateTime.now().add(const Duration(days: 8));
-    final expiredRestore = await restoredService.restoreSession(now: future);
-    expect(expiredRestore, isNull);
-    expect(restoredService.currentUser, isNull);
-    expect(await sessionStorage.readSession(), isNull);
+      // Expired session should be cleared automatically.
+      final future = DateTime.now().add(const Duration(days: 8));
+      final expiredRestore = await restoredService.restoreSession(now: future);
+      expect(expiredRestore, isNull);
+      expect(restoredService.currentUser, isNull);
+      expect(await sessionStorage.readSession(), isNull);
 
-    // Logout should clear both currentUser and persisted session.
-    await restoredService.login(
-      username: 'asha_rao',
-      password: 'SecurePass123',
-    );
-    expect(await sessionStorage.readSession(), isNotNull);
-    await restoredService.logout();
-    expect(restoredService.currentUser, isNull);
-    expect(await sessionStorage.readSession(), isNull);
-  });
+      // Logout should clear both currentUser and persisted session.
+      await restoredService.login(
+        username: 'asha_rao',
+        password: 'SecurePass123',
+      );
+      expect(await sessionStorage.readSession(), isNotNull);
+      await restoredService.logout();
+      expect(restoredService.currentUser, isNull);
+      expect(await sessionStorage.readSession(), isNull);
+    },
+  );
 
   test('clears session if backing user record no longer exists', () async {
     await authService.register(
