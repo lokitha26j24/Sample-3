@@ -6,6 +6,7 @@ import 'package:servora/core/theme/app_colors.dart';
 import 'package:servora/core/theme/app_theme.dart';
 import 'package:servora/repositories/service_repository.dart';
 import 'package:servora/screens/application_form_screen.dart';
+import 'package:servora/screens/application_history_screen.dart';
 import 'package:servora/screens/application_tracking_screen.dart';
 import 'package:servora/screens/login_screen.dart';
 import 'package:servora/widgets/application_form.dart';
@@ -373,6 +374,36 @@ void main() {
       expect(find.text('Ref: ${submitted.referenceNumber}'), findsOneWidget);
       expect(find.text('Submitted (Demo)'), findsOneWidget);
       expect(find.textContaining('Submitted: '), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'ApplicationHistoryScreen lists saved applications with dates, refs, and statuses',
+    (WidgetTester tester) async {
+      final saved = await ApplicationService.instance.submit(
+        service: ServiceRepository.services.first,
+        formData: const ApplicationFormData(
+          fullName: 'Asha Rao',
+          dateOfBirth: '1995-08-15',
+          email: 'asha@example.com',
+          phone: '+91 98765 43210',
+          address: '12 MG Road, Bengaluru 560001',
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: const ApplicationHistoryScreen(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Application History'), findsOneWidget);
+      expect(find.text(saved.serviceTitle), findsOneWidget);
+      expect(find.text('Ref: ${saved.referenceNumber}'), findsOneWidget);
+      expect(find.text('Submitted'), findsOneWidget);
+      expect(find.textContaining('Date: '), findsOneWidget);
     },
   );
 
