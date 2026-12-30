@@ -240,6 +240,32 @@ void main() {
     },
   );
 
+  testWidgets(
+    'HomeScreen lists core service categories and navigates to ServiceDetailScreen',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(theme: AppTheme.lightTheme, home: const ServoraApp()),
+      );
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Continue to Home'));
+      await tester.tap(find.text('Continue to Home'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Identity Services'), findsOneWidget);
+      expect(find.text('Certificates'), findsOneWidget);
+      expect(find.text('Welfare Schemes'), findsOneWidget);
+      expect(find.text('Public Services'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Birth Certificate'));
+      await tester.tap(find.text('Birth Certificate'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Start Application'), findsOneWidget);
+    },
+  );
+
   testWidgets('Servora WelcomeScreen fits compact Android viewport', (
     WidgetTester tester,
   ) async {

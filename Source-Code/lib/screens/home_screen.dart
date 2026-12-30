@@ -8,6 +8,7 @@ import '../services/auth_service.dart';
 import '../widgets/app_section_header.dart';
 import '../widgets/service_card.dart';
 import '../widgets/welcome_card.dart';
+import 'service_detail_screen.dart';
 import 'welcome_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -155,10 +156,13 @@ class _HomeScreenState extends State<HomeScreen> {
               for (final GovService service in services) ...[
                 ServiceCard(
                   service: service,
-                  onTap: () => _showMessage(
-                    context,
-                    '${service.title} details will open here.',
-                  ),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ServiceDetailScreen(service: service),
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: AppSpacing.sm + 4),
               ],
