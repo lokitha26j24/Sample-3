@@ -3,18 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../core/constants/app_constants.dart';
 import '../core/theme/app_colors.dart';
 import 'home_screen.dart';
+import 'login_screen.dart';
 import 'register_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
-
-  void _showComingSoon(BuildContext context, String action) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text('$action screen will be available soon.')),
-      );
-  }
 
   void _openHome(BuildContext context) {
     Navigator.of(context).pushReplacement(
@@ -144,7 +137,13 @@ class WelcomeScreen extends StatelessWidget {
 
               // Auth Actions
               ElevatedButton(
-                onPressed: () => _showComingSoon(context, 'Login'),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const LoginScreen(),
+                    ),
+                  );
+                },
                 child: const Text('Login'),
               ),
               const SizedBox(height: AppSpacing.sm + 4),

@@ -4,6 +4,7 @@ import 'package:servora/app.dart';
 import 'package:servora/core/constants/app_constants.dart';
 import 'package:servora/core/theme/app_colors.dart';
 import 'package:servora/core/theme/app_theme.dart';
+import 'package:servora/screens/login_screen.dart';
 import 'package:servora/screens/register_screen.dart';
 
 void main() {
@@ -98,6 +99,42 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'LoginScreen validates credentials, shows forgot password feedback, and navigates to HomeScreen',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(theme: AppTheme.lightTheme, home: const LoginScreen()),
+      );
+
+      final loginButton = find.widgetWithText(ElevatedButton, 'Login');
+      await tester.tap(loginButton);
+      await tester.pump();
+
+      expect(find.text('Please enter your username.'), findsOneWidget);
+      expect(find.text('Please enter your password.'), findsOneWidget);
+
+      await tester.tap(find.text('Forgot Password?'));
+      await tester.pump();
+      expect(
+        find.text('Password recovery will be available soon.'),
+        findsOneWidget,
+      );
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Username'),
+        'asha_rao',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Password'),
+        'SecurePass123',
+      );
+      await tester.tap(loginButton);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Project Setup'), findsOneWidget);
+    },
+  );
 
   testWidgets('Servora WelcomeScreen fits compact Android viewport', (
     WidgetTester tester,
