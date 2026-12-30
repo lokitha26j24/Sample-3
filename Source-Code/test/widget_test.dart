@@ -8,7 +8,9 @@ import 'package:servora/repositories/service_repository.dart';
 import 'package:servora/screens/application_form_screen.dart';
 import 'package:servora/screens/login_screen.dart';
 import 'package:servora/screens/register_screen.dart';
+import 'package:servora/services/application_service.dart';
 import 'package:servora/services/auth_service.dart';
+import 'package:servora/storage/application_storage.dart';
 import 'package:servora/storage/session_storage.dart';
 import 'package:servora/storage/user_storage.dart';
 
@@ -17,6 +19,9 @@ void main() {
     AuthService.instance = AuthService(
       storage: InMemoryUserStorage(),
       sessionStorage: InMemorySessionStorage(),
+    );
+    ApplicationService.instance = ApplicationService(
+      storage: InMemoryApplicationStorage(),
     );
   });
   testWidgets(
@@ -335,10 +340,9 @@ void main() {
     await tester.tap(submitButton);
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Application submitted for ${service.title} by Asha Rao.'),
-      findsOneWidget,
-    );
+    expect(find.text('Application Submitted'), findsOneWidget);
+    expect(find.text('Reference Number'), findsOneWidget);
+    expect(find.textContaining('SRV-'), findsOneWidget);
   });
 
   testWidgets('Servora WelcomeScreen fits compact Android viewport', (
