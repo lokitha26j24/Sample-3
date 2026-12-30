@@ -8,6 +8,7 @@ import '../services/auth_service.dart';
 import '../widgets/app_section_header.dart';
 import '../widgets/service_card.dart';
 import '../widgets/welcome_card.dart';
+import 'application_tracking_screen.dart';
 import 'service_detail_screen.dart';
 import 'welcome_screen.dart';
 
@@ -99,8 +100,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: _QuickActionTile(
                       icon: Icons.track_changes_outlined,
                       label: 'Track Status',
-                      onTap: () =>
-                          _showMessage(context, 'Application tracking soon.'),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const ApplicationTrackingScreen(),
+                          ),
+                        );
+                      },
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),

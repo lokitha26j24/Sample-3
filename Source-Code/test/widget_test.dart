@@ -6,7 +6,9 @@ import 'package:servora/core/theme/app_colors.dart';
 import 'package:servora/core/theme/app_theme.dart';
 import 'package:servora/repositories/service_repository.dart';
 import 'package:servora/screens/application_form_screen.dart';
+import 'package:servora/screens/application_tracking_screen.dart';
 import 'package:servora/screens/login_screen.dart';
+import 'package:servora/widgets/application_form.dart';
 import 'package:servora/screens/register_screen.dart';
 import 'package:servora/services/application_service.dart';
 import 'package:servora/services/auth_service.dart';
@@ -344,6 +346,35 @@ void main() {
     expect(find.text('Reference Number'), findsOneWidget);
     expect(find.textContaining('SRV-'), findsOneWidget);
   });
+
+  testWidgets(
+    'ApplicationTrackingScreen displays reference numbers, dates, and demo status',
+    (WidgetTester tester) async {
+      final submitted = await ApplicationService.instance.submit(
+        service: ServiceRepository.services.first,
+        formData: const ApplicationFormData(
+          fullName: 'Asha Rao',
+          dateOfBirth: '1995-08-15',
+          email: 'asha@example.com',
+          phone: '+91 98765 43210',
+          address: '12 MG Road, Bengaluru 560001',
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: const ApplicationTrackingScreen(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Demo Status:'), findsOneWidget);
+      expect(find.text('Ref: ${submitted.referenceNumber}'), findsOneWidget);
+      expect(find.text('Submitted (Demo)'), findsOneWidget);
+      expect(find.textContaining('Submitted: '), findsOneWidget);
+    },
+  );
 
   testWidgets('Servora WelcomeScreen fits compact Android viewport', (
     WidgetTester tester,
