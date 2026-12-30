@@ -9,12 +9,15 @@ import 'package:servora/screens/application_form_screen.dart';
 import 'package:servora/screens/application_history_screen.dart';
 import 'package:servora/screens/application_tracking_screen.dart';
 import 'package:servora/screens/community_screen.dart';
+import 'package:servora/screens/create_post_screen.dart';
 import 'package:servora/screens/login_screen.dart';
 import 'package:servora/widgets/application_form.dart';
 import 'package:servora/screens/register_screen.dart';
 import 'package:servora/services/application_service.dart';
 import 'package:servora/services/auth_service.dart';
+import 'package:servora/services/community_service.dart';
 import 'package:servora/storage/application_storage.dart';
+import 'package:servora/storage/community_storage.dart';
 import 'package:servora/storage/session_storage.dart';
 import 'package:servora/storage/user_storage.dart';
 
@@ -26,6 +29,9 @@ void main() {
     );
     ApplicationService.instance = ApplicationService(
       storage: InMemoryApplicationStorage(),
+    );
+    CommunityService.instance = CommunityService(
+      storage: InMemoryCommunityStorage(),
     );
   });
   testWidgets(
@@ -414,6 +420,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(theme: AppTheme.lightTheme, home: const CommunityScreen()),
       );
+      await tester.pumpAndSettle();
 
       expect(find.text('Community'), findsOneWidget);
       expect(
@@ -425,19 +432,36 @@ void main() {
     },
   );
 
-  testWidgets(
-    'CommunityScreen displays discussions, author details, and post cards',
-    (WidgetTester tester) async {
-      await tester.pumpWidget(
-        MaterialApp(theme: AppTheme.lightTheme, home: const CommunityScreen()),
-      );
+  testWidgets('CreatePostScreen validates title and description and submits', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(theme: AppTheme.lightTheme, home: const CreatePostScreen()),
+    );
 
-      expect(find.text('Community'), findsOneWidget);
-      expect(find.text('Tips for faster Aadhaar address update'), findsOneWidget);
-      expect(find.text('Ananya Nair'), findsOneWidget);
-      expect(find.text('12 replies'), findsOneWidget);
-    },
-  );
+    final publishButton = find.widgetWithText(ElevatedButton, 'Publish Post');
+    await tester.ensureVisible(publishButton);
+    await tester.tap(publishButton);
+    await tester.pump();
+
+    expect(find.text('Please enter a post title.'), findsOneWidget);
+    expect(find.text('Please enter a description.'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Post Title'),
+      'Voter ID verification tips',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Description'),
+      'Keep your address proof ready before the officer visit.',
+    );
+
+    await tester.ensureVisible(publishButton);
+    await tester.tap(publishButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Post published to Community.'), findsOneWidget);
+  });
 
   testWidgets('Servora WelcomeScreen fits compact Android viewport', (
     WidgetTester tester,
