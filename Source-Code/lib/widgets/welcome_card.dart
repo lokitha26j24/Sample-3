@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/constants/app_constants.dart';
-import '../../../core/theme/app_colors.dart';
+import '../core/constants/app_constants.dart';
+import '../core/theme/app_colors.dart';
 
 class WelcomeCard extends StatelessWidget {
   const WelcomeCard({super.key});

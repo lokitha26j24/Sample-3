@@ -14,16 +14,16 @@ lib/
 │   └── theme/
 │       ├── app_colors.dart
 │       └── app_theme.dart
-├── features/
-│   └── home/
-│       ├── screens/
-│       │   └── home_screen.dart
-│       └── widgets/
-│           └── welcome_card.dart
 ├── models/
+├── providers/
+├── repositories/
+├── screens/
+│   └── home_screen.dart
 ├── services/
+├── storage/
 └── widgets/
-    └── app_section_header.dart
+    ├── app_section_header.dart
+    └── welcome_card.dart
 ```
 
 ## Common Commands

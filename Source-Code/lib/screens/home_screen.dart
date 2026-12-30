@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/constants/app_constants.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../widgets/app_section_header.dart';
+import '../core/constants/app_constants.dart';
+import '../core/theme/app_colors.dart';
+import '../widgets/app_section_header.dart';
 import '../widgets/welcome_card.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -50,7 +50,7 @@ class HomeScreen extends StatelessWidget {
                 iconColor: AppColors.primary,
                 iconBackground: AppColors.primaryContainer,
                 title: 'Organized Structure',
-                subtitle: 'Core theme, constants, features, models, services, and shared widgets.',
+                subtitle: 'Screens, models, services, providers, repositories, storage, and widgets.',
               ),
               SizedBox(height: AppSpacing.sm + 4),
               _SetupTile(
