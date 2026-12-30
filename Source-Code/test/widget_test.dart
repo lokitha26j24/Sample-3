@@ -7,10 +7,11 @@ import 'package:servora/core/theme/app_theme.dart';
 import 'package:servora/screens/login_screen.dart';
 import 'package:servora/screens/register_screen.dart';
 import 'package:servora/services/auth_service.dart';
+import 'package:servora/storage/user_storage.dart';
 
 void main() {
-  setUp(() {
-    AuthService.instance.reset();
+  setUp(() async {
+    AuthService.instance = AuthService(storage: InMemoryUserStorage());
   });
   testWidgets(
     'SplashScreen navigates to WelcomeScreen with branding, intro, Login, and Register buttons',
@@ -96,7 +97,7 @@ void main() {
     );
     await tester.ensureVisible(submitButton);
     await tester.tap(submitButton);
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.text('Account created successfully.'), findsOneWidget);
   });
@@ -122,7 +123,7 @@ void main() {
         findsOneWidget,
       );
 
-      AuthService.instance.register(
+      await AuthService.instance.register(
         name: 'Asha Rao',
         username: 'asha_rao',
         email: 'asha@example.com',

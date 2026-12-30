@@ -1,4 +1,6 @@
 import '../models/user_account.dart';
+import '../storage/password_hasher.dart';
+import '../storage/user_storage.dart';
 
 class AuthResult {
   const AuthResult._({required this.success, required this.message, this.user});
@@ -16,30 +18,16 @@ class AuthResult {
   final UserAccount? user;
 }
 
-class _StoredAccount {
-  const _StoredAccount({
-    required this.user,
-    required this.normalizedPhone,
-    required this.password,
-  });
-
-  final UserAccount user;
-  final String normalizedPhone;
-  final String password;
-}
-
 /// Handles citizen account validation, registration, login, and duplicate
-/// account prevention.
+/// account prevention backed by persistent SQLite storage with hashed passwords.
 class AuthService {
-  AuthService();
+  AuthService({UserStorage? storage})
+    : _storage = storage ?? SqliteUserStorage();
 
-  /// Shared application-wide instance for the current session.
-  static final AuthService instance = AuthService();
+  /// Shared application-wide instance backed by SQLite.
+  static AuthService instance = AuthService();
 
-  final Map<String, _StoredAccount> _accountsByUsername = {};
-  final Set<String> _registeredEmails = {};
-  final Set<String> _registeredPhones = {};
-
+  final UserStorage _storage;
   UserAccount? _currentUser;
 
   UserAccount? get currentUser => _currentUser;
@@ -99,14 +87,14 @@ class AuthService {
     return value.replaceAll(RegExp(r'[^\d]'), '');
   }
 
-  AuthResult register({
+  Future<AuthResult> register({
     required String name,
     required String username,
     required String email,
     required String phone,
     required String password,
     required String confirmPassword,
-  }) {
+  }) async {
     final validationError =
         validateName(name) ??
         validateUsername(username) ??
@@ -128,15 +116,15 @@ class AuthService {
     final normalizedEmail = cleanEmail.toLowerCase();
     final normalizedPhone = _normalizePhone(cleanPhone);
 
-    if (_accountsByUsername.containsKey(normalizedUsername)) {
+    if (await _storage.existsByUsername(normalizedUsername)) {
       return AuthResult.failure(
         'An account with this username already exists.',
       );
     }
-    if (_registeredEmails.contains(normalizedEmail)) {
+    if (await _storage.existsByEmail(normalizedEmail)) {
       return AuthResult.failure('An account with this email already exists.');
     }
-    if (_registeredPhones.contains(normalizedPhone)) {
+    if (await _storage.existsByPhone(normalizedPhone)) {
       return AuthResult.failure(
         'An account with this phone number already exists.',
       );
@@ -149,19 +137,23 @@ class AuthService {
       phone: cleanPhone,
     );
 
-    _accountsByUsername[normalizedUsername] = _StoredAccount(
-      user: user,
-      normalizedPhone: normalizedPhone,
-      password: password,
+    final passwordHash = PasswordHasher.hash(password);
+    await _storage.insertUser(
+      StoredUserRecord(
+        user: user,
+        normalizedPhone: normalizedPhone,
+        passwordHash: passwordHash,
+      ),
     );
-    _registeredEmails.add(normalizedEmail);
-    _registeredPhones.add(normalizedPhone);
     _currentUser = user;
 
     return AuthResult.ok(message: 'Account created successfully.', user: user);
   }
 
-  AuthResult login({required String username, required String password}) {
+  Future<AuthResult> login({
+    required String username,
+    required String password,
+  }) async {
     final usernameError = validateUsername(username);
     if (usernameError != null) {
       return AuthResult.failure(usernameError);
@@ -172,9 +164,10 @@ class AuthService {
     }
 
     final normalizedUsername = username.trim().toLowerCase();
-    final stored = _accountsByUsername[normalizedUsername];
+    final stored = await _storage.findByUsername(normalizedUsername);
 
-    if (stored == null || stored.password != password) {
+    if (stored == null ||
+        !PasswordHasher.verify(password, stored.passwordHash)) {
       return AuthResult.failure('Invalid username or password.');
     }
 
@@ -186,10 +179,8 @@ class AuthService {
     _currentUser = null;
   }
 
-  void reset() {
-    _accountsByUsername.clear();
-    _registeredEmails.clear();
-    _registeredPhones.clear();
+  Future<void> reset() async {
+    await _storage.clear();
     _currentUser = null;
   }
 }

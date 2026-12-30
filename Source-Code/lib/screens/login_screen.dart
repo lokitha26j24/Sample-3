@@ -19,6 +19,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
 
   bool _obscurePassword = true;
+  bool _isSubmitting = false;
 
   @override
   void dispose() {
@@ -37,13 +38,17 @@ class _LoginScreenState extends State<LoginScreen> {
       );
   }
 
-  void _submit() {
+  Future<void> _submit() async {
+    if (_isSubmitting) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    final result = AuthService.instance.login(
+    setState(() => _isSubmitting = true);
+    final result = await AuthService.instance.login(
       username: _usernameController.text,
       password: _passwordController.text,
     );
+    if (!mounted) return;
+    setState(() => _isSubmitting = false);
 
     if (!result.success) {
       ScaffoldMessenger.of(context)
@@ -136,7 +141,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
 
-                ElevatedButton(onPressed: _submit, child: const Text('Login')),
+                ElevatedButton(
+                  onPressed: _isSubmitting ? null : _submit,
+                  child: Text(_isSubmitting ? 'Signing In...' : 'Login'),
+                ),
                 const SizedBox(height: AppSpacing.md),
 
                 Row(

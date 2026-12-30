@@ -23,6 +23,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
+  bool _isSubmitting = false;
 
   @override
   void dispose() {
@@ -35,10 +36,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
+    if (_isSubmitting) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    final result = AuthService.instance.register(
+    setState(() => _isSubmitting = true);
+    final result = await AuthService.instance.register(
       name: _nameController.text,
       username: _usernameController.text,
       email: _emailController.text,
@@ -46,6 +49,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       password: _passwordController.text,
       confirmPassword: _confirmPasswordController.text,
     );
+    if (!mounted) return;
+    setState(() => _isSubmitting = false);
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -188,8 +193,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: AppSpacing.xl),
 
                 ElevatedButton(
-                  onPressed: _submit,
-                  child: const Text('Create Account'),
+                  onPressed: _isSubmitting ? null : _submit,
+                  child: Text(
+                    _isSubmitting ? 'Creating Account...' : 'Create Account',
+                  ),
                 ),
               ],
             ),
